@@ -1,0 +1,254 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    background-color: #f4f6f9;
+    color: #222;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 230px;
+    min-height: 100vh;
+    background-color: #19191f;
+    color: white;
+    padding: 30px 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+}
+
+.sidebar h2 {
+    text-align: center;
+    color: #e10600;
+    margin-bottom: 40px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    margin-bottom: 15px;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 12px;
+}
+
+.sidebar ul li a:hover {
+    background-color: #e10600;
+}
+
+/* Konten Utama */
+.main-content {
+    margin-left: 230px;
+    padding: 40px;
+    text-align: center;
+}
+
+header {
+    margin: 30px 0;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 10px;
+    color: #19191f;
+    text-align: center;
+}
+
+header p {
+    color: #777;
+}
+
+/* Dashboard */
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 30px auto;
+    max-width: 850px;
+}
+
+.card {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    flex: 1;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card h3 {
+    color: #e10600;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #777;
+}
+
+/* Tombol */
+.btn {
+    display: inline-block;
+    background-color: #19191f;
+    color: white;
+    padding: 10px 15px;
+    text-decoration: none;
+    border-radius: 5px;
+    margin: 10px 5px;
+}
+
+.btn-tambah {
+    display: inline-block;
+    background-color: #e10600;
+    color: white;
+    padding: 10px 15px;
+    text-decoration: none;
+    border-radius: 5px;
+    margin: 10px 5px;
+}
+
+.btn:hover {
+    background-color: #444;
+}
+
+.btn-tambah:hover {
+    background-color: #b90000;
+}
+
+/* Tabel Teams dan Drivers */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    margin-top: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+th {
+    background-color: #19191f;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    padding: 15px;
+    border: 1px solid #ddd;
+    text-align: center;
+    vertical-align: middle;
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+}
+
+td a {
+    color: #e10600;
+    text-decoration: none;
+    margin: 5px;
+    text-align: center;
+}
+
+td a:hover {
+    text-decoration: underline;
+}
+
+/* Logo dan Foto */
+td img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+/* Form Tambah dan Edit */
+form {
+    background-color: white;
+    padding: 25px;
+    width: 600px;
+    max-width: 100%;
+    margin: 25px auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #e10600;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Login Admin */
+.login-box {
+    background-color: white;
+    width: 60%;
+    margin: 50px auto;
+    padding: 35px;
+    border-radius: 10px;
+}
+
+.login-box h2 {
+    background-color: #19191f;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-bottom: 25px;
+    border-radius: 5px;
+}
+
+.login-box form {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* Tampilan HP */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        position: relative;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .cards {
+        flex-direction: column;
+    }
+
+    .login-box {
+        width: 90%;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+}
