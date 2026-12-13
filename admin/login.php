@@ -1,20 +1,26 @@
-
 <?php
 session_start();
 include "../config/koneksi.php";
 
 if (isset($_POST['login'])) {
 
-    $username = $_POST['username'];
+    $username = trim($_POST['username']);
     $password = $_POST['password'];
 
-    $query = "SELECT * FROM admin WHERE username='$username'";
-    $result = mysqli_query($conn, $query);
+    // Mencari username menggunakan prepared statement
+    $query = "SELECT * FROM admin WHERE username = ?";
+    $stmt = mysqli_prepare($conn, $query);
+
+    mysqli_stmt_bind_param($stmt, "s", $username);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
 
     if (mysqli_num_rows($result) > 0) {
 
         $data = mysqli_fetch_assoc($result);
 
+        // Memeriksa password
         if (password_verify($password, $data['password'])) {
 
             session_regenerate_id(true);
@@ -32,6 +38,8 @@ if (isset($_POST['login'])) {
     } else {
         echo "Username tidak ditemukan!";
     }
+
+    mysqli_stmt_close($stmt);
 }
 ?>
 
