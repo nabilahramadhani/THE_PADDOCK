@@ -47,7 +47,7 @@ $result = mysqli_query($conn, $query);
         <br><br>
 
         <table>
-
+        
             <tr>
                 <th>ID</th>
                 <th>Nama Team</th>

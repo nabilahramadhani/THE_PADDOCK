@@ -6,9 +6,14 @@ $email = "admin@gmail.com";
 $password = password_hash("123456", PASSWORD_DEFAULT);
 $nama_admin = "Administrator Website";
 
-$cek = mysqli_query($conn, "SELECT * FROM admin WHERE username='$username'");
+$query = "SELECT * FROM admin WHERE username = ?";
+$stmt = mysqli_prepare($conn, $query);
+mysqli_stmt_bind_param($stmt, "s", $username);
+mysqli_stmt_execute($stmt);
 
-if (mysqli_num_rows($cek) > 0) {
+$result = mysqli_stmt_get_result($stmt);
+
+if (mysqli_num_rows($result) > 0) {
 
     echo "Akun Admin Sudah Dibuat!";
 
@@ -16,14 +21,23 @@ if (mysqli_num_rows($cek) > 0) {
 
     $query = "INSERT INTO admin
     (username, email, password, nama_admin)
-    VALUES
-    ('$username', '$email', '$password', '$nama_admin')";
+    VALUES (?, ?, ?, ?)";
 
-    if (mysqli_query($conn, $query)) {
+    $stmt = mysqli_prepare($conn, $query);
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "ssss",
+        $username,
+        $email,
+        $password,
+        $nama_admin
+    );
+
+    if (mysqli_stmt_execute($stmt)) {
         echo "Akun Admin Berhasil Dibuat!";
-    }
-    else {
-        echo "Gagal Membuat akun: " . mysqli_error($conn);
+    } else {
+        echo "Gagal Membuat akun!";
     }
 
 }

@@ -52,6 +52,7 @@ body {
 .main-content {
     margin-left: 230px;
     padding: 40px;
+    width: calc(100% - 230px);
     text-align: center;
 }
 
@@ -179,6 +180,7 @@ form {
     margin: 25px auto;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    
 }
 
 input, select, textarea {
@@ -229,9 +231,15 @@ button {
         width: 100%;
         min-height: auto;
         position: relative;
+        padding: 20px;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 20px;
     }
 
     .main-content {
+        width: 100%;
         margin-left: 0;
         padding: 20px;
     }
@@ -244,11 +252,8 @@ button {
         width: 90%;
     }
 
-    table {
-        font-size: 12px;
-    }
-
     th, td {
         padding: 8px;
+        font-size: 12px;
     }
 }

@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -9,15 +8,18 @@ if (!isset($_SESSION['username'])) {
 
 include "../config/koneksi.php";
 
-if (!isset($_GET['id'])) {
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header("Location: drivers.php");
     exit();
 }
 
-$id = $_GET['id'];
+$id = (int) $_GET['id'];
 
-$query = "SELECT * FROM drivers WHERE id_driver = '$id'";
-$result = mysqli_query($conn, $query);
+$query = "SELECT * FROM drivers WHERE id_driver = ?";
+$stmt = mysqli_prepare($conn, $query);
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 
 if (mysqli_num_rows($result) == 0) {
     echo "Data driver tidak ditemukan";
@@ -28,25 +30,49 @@ $data = mysqli_fetch_assoc($result);
 
 if (isset($_POST['update'])) {
 
-    $nama_driver = mysqli_real_escape_string($conn, $_POST['nama_driver']);
-    $nomor = $_POST['nomor'];
-    $negara = mysqli_real_escape_string($conn, $_POST['negara']);
-    $id_team = $_POST['id_team'];
-    $foto = mysqli_real_escape_string($conn, $_POST['foto']);
+    $nama_driver = trim($_POST['nama_driver'] ?? '');
+    $nomor = $_POST['nomor'] ?? '';
+    $negara = trim($_POST['negara'] ?? '');
+    $id_team = $_POST['id_team'] ?? '';
+    $foto = trim($_POST['foto'] ?? '');
 
-    $query = "UPDATE drivers SET
-              nama_driver = '$nama_driver',
-              nomor = '$nomor',
-              negara = '$negara',
-              id_team = '$id_team',
-              foto = '$foto'
-              WHERE id_driver = '$id'";
-
-    if (mysqli_query($conn, $query)) {
-        header("Location: drivers.php");
-        exit();
+    if ($nama_driver == "" || $nomor == "" || $negara == "" || $id_team == "") {
+        echo "Semua data wajib diisi!";
+    } elseif (!is_numeric($nomor) || !is_numeric($id_team)) {
+        echo "Nomor dan team harus valid!";
+    } elseif ((int)$nomor < 0 || (int)$id_team <= 0) {
+        echo "Nomor atau team tidak valid!";
     } else {
-        echo "Gagal mengubah data: " . mysqli_error($conn);
+
+        $nomor = (int) $nomor;
+        $id_team = (int) $id_team;
+
+        $query = "UPDATE drivers SET
+                  nama_driver = ?,
+                  nomor = ?,
+                  negara = ?,
+                  id_team = ?,
+                  foto = ?
+                  WHERE id_driver = ?";
+
+        $stmt = mysqli_prepare($conn, $query);
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sisisi",
+            $nama_driver,
+            $nomor,
+            $negara,
+            $id_team,
+            $foto,
+            $id
+        );
+
+        if (mysqli_stmt_execute($stmt)) {
+            header("Location: drivers.php");
+            exit();
+        } else {
+            echo "Gagal mengubah data!";
+        }
     }
 }
 
@@ -61,17 +87,8 @@ $result_team = mysqli_query($conn, $query_team);
     <title>Edit Driver - The Paddock</title>
     <link rel="stylesheet" href="../assets/admin.css">
 </head>
+
 <body>
-
-    <h2>Edit Data Pembalap</h2>
-
-    <div class="sidebar">
-    <!-- Menu navigasi -->
-    </div>
-
-    <div class="main-content">
-    <!-- Form edit team -->
-    </div>
 
     <div class="sidebar">
         <h2>THE PADDOCK</h2>
@@ -84,50 +101,53 @@ $result_team = mysqli_query($conn, $query_team);
         </ul>
     </div>
 
-    <form method="POST">
+    <div class="main-content">
 
-        Nama Driver:<br>
-        <input type="text" name="nama_driver"
-        value="<?php echo $data['nama_driver']; ?>" required>
-        <br><br>
+        <header>
+            <h1>Edit Data Pembalap</h1>
+            <p>Edit data pembalap Formula 1.</p>
+        </header>
 
-        Nomor:<br>
-        <input type="number" name="nomor"
-        value="<?php echo $data['nomor']; ?>" required>
-        <br><br>
+        <form method="POST">
 
-        Negara:<br>
-        <input type="text" name="negara"
-        value="<?php echo $data['negara']; ?>" required>
-        <br><br>
+            Nama Driver:<br>
+            <input type="text" name="nama_driver"
+            value="<?php echo htmlspecialchars($data['nama_driver']); ?>" required>
+            <br><br>
 
-        Team:<br>
-        <select name="id_team" required>
+            Nomor:<br>
+            <input type="number" name="nomor"
+            value="<?php echo htmlspecialchars($data['nomor']); ?>" required>
+            <br><br>
 
-            <?php while ($team = mysqli_fetch_assoc($result_team)) { ?>
+            Negara:<br>
+            <input type="text" name="negara"
+            value="<?php echo htmlspecialchars($data['negara']); ?>" required>
+            <br><br>
 
-                <option value="<?php echo $team['id_team']; ?>"
-                <?php if ($team['id_team'] == $data['id_team']) echo "selected"; ?>>
+            Team:<br>
+            <select name="id_team" required>
+                <?php while ($team = mysqli_fetch_assoc($result_team)) { ?>
+                    <option value="<?php echo $team['id_team']; ?>"
+                    <?php if ($team['id_team'] == $data['id_team']) echo "selected"; ?>>
+                        <?php echo htmlspecialchars($team['nama_team']); ?>
+                    </option>
+                <?php } ?>
+            </select>
+            <br><br>
 
-                    <?php echo $team['nama_team']; ?>
+            Foto:<br>
+            <input type="text" name="foto"
+            value="<?php echo htmlspecialchars($data['foto']); ?>">
+            <br><br>
 
-                </option>
+            <button type="submit" name="update">Simpan Perubahan</button>
 
-            <?php } ?>
+            <a href="drivers.php">Kembali</a>
 
-        </select>
-        <br><br>
+        </form>
 
-        Foto:<br>
-        <input type="text" name="foto"
-        value="<?php echo $data['foto']; ?>">
-        <br><br>
-
-        <button type="submit" name="update">Simpan Perubahan</button>
-
-        <a href="drivers.php">Kembali</a>
-
-    </form>
+    </div>
 
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -11,22 +10,40 @@ include "../config/koneksi.php";
 
 if (isset($_POST['simpan'])) {
 
-    $nama_team = $_POST['nama_team'];
-    $negara = $_POST['negara'];
-    $team_principal = $_POST['team_principal'];
-    $deskripsi = $_POST['deskripsi'];
-    $logo = $_POST['logo'];
+    $nama_team = trim($_POST['nama_team'] ?? '');
+    $negara = trim($_POST['negara'] ?? '');
+    $team_principal = trim($_POST['team_principal'] ?? '');
+    $deskripsi = trim($_POST['deskripsi'] ?? '');
+    $logo = trim($_POST['logo'] ?? '');
 
-    $query = "INSERT INTO teams
-    (nama_team, negara, team_principal, deskripsi, logo)
-    VALUES
-    ('$nama_team', '$negara', '$team_principal', '$deskripsi', '$logo')";
-
-    if (mysqli_query($conn, $query)) {
-        header("Location: teams.php");
-        exit();
+    if ($nama_team == '' || $negara == '' || $team_principal == '') {
+        echo "<script>alert('Nama team, negara, dan team principal wajib diisi!');</script>";
     } else {
-        echo "Gagal Menambahkan Data: " . mysqli_error($conn);
+
+        $query = "INSERT INTO teams
+        (nama_team, negara, team_principal, deskripsi, logo)
+        VALUES (?, ?, ?, ?, ?)";
+
+        $stmt = mysqli_prepare($conn, $query);
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sssss",
+            $nama_team,
+            $negara,
+            $team_principal,
+            $deskripsi,
+            $logo
+        );
+
+        if (mysqli_stmt_execute($stmt)) {
+            header("Location: teams.php");
+            exit();
+        } else {
+            echo "Gagal menambahkan data: " . mysqli_error($conn);
+        }
+
+        mysqli_stmt_close($stmt);
     }
 }
 ?>
@@ -48,7 +65,7 @@ if (isset($_POST['simpan'])) {
             <li><a href="dashboard.php">Dashboard</a></li>
             <li><a href="teams.php">Teams</a></li>
             <li><a href="drivers.php">Drivers</a></li>
-            <li><a href="logout.php" onclick="return confirm('Yakin ingin logout?')">logout</a></li>
+            <li><a href="logout.php" onclick="return confirm('Yakin ingin logout?')">Logout</a></li>
         </ul>
     </div>
 

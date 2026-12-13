@@ -1,18 +1,26 @@
 <?php
 session_start();
 
-if(!isset($_SESSION['username'])) {
+if (!isset($_SESSION['username'])) {
     header("Location: login.php");
     exit();
 }
 
 include "../config/koneksi.php";
 
-$id = $_GET['id'];
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    header("Location: drivers.php");
+    exit();
+}
 
-$query = "DELETE FROM drivers WHERE id_driver = '$id'";
+$id = (int) $_GET['id'];
 
-if (mysqli_query($conn, $query)) {
+$query = "DELETE FROM drivers WHERE id_driver = ?";
+$stmt = mysqli_prepare($conn, $query);
+
+mysqli_stmt_bind_param($stmt, "i", $id);
+
+if (mysqli_stmt_execute($stmt)) {
     header("Location: drivers.php");
     exit();
 } else {

@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -11,22 +10,49 @@ include "../config/koneksi.php";
 
 if (isset($_POST['simpan'])) {
 
-    $nama_driver = $_POST['nama_driver'];
-    $nomor = $_POST['nomor'];
-    $negara = $_POST['negara'];
-    $id_team = $_POST['id_team'];
-    $foto = $_POST['foto'];
+    $nama_driver = trim($_POST['nama_driver'] ?? '');
+    $nomor = $_POST['nomor'] ?? '';
+    $negara = trim($_POST['negara'] ?? '');
+    $id_team = $_POST['id_team'] ?? '';
+    $foto = trim($_POST['foto'] ?? '');
 
-    $query = "INSERT INTO drivers
-    (nama_driver, nomor, negara, id_team, foto)
-    VALUES
-    ('$nama_driver', '$nomor', '$negara', '$id_team', '$foto')";
+    if ($nama_driver == '' || $nomor == '' || $negara == '' || $id_team == '') {
 
-    if (mysqli_query($conn, $query)) {
-        header("Location: drivers.php");
-        exit();
+        echo "<script>alert('Semua data wajib diisi!');</script>";
+
+    } elseif (!is_numeric($nomor) || !is_numeric($id_team) || $nomor < 0 || $id_team <= 0) {
+
+        echo "<script>alert('Nomor atau ID Team tidak valid!');</script>";
+
     } else {
-        echo "Gagal menambahkan data: " . mysqli_error($conn);
+
+        $nomor = (int) $nomor;
+        $id_team = (int) $id_team;
+
+        $query = "INSERT INTO drivers
+        (nama_driver, nomor, negara, id_team, foto)
+        VALUES (?, ?, ?, ?, ?)";
+
+        $stmt = mysqli_prepare($conn, $query);
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sisis",
+            $nama_driver,
+            $nomor,
+            $negara,
+            $id_team,
+            $foto
+        );
+
+        if (mysqli_stmt_execute($stmt)) {
+            header("Location: drivers.php");
+            exit();
+        } else {
+            echo "Gagal menambahkan data: " . mysqli_error($conn);
+        }
+
+        mysqli_stmt_close($stmt);
     }
 }
 
@@ -72,7 +98,7 @@ $result_team = mysqli_query($conn, $query_team);
             <input type="text" name="nama_driver" required>
 
             <label>Nomor:</label>
-            <input type="number" name="nomor" required>
+            <input type="number" name="nomor" min="0" required>
 
             <label>Negara:</label>
             <input type="text" name="negara" required>
@@ -83,7 +109,7 @@ $result_team = mysqli_query($conn, $query_team);
 
                 <?php while ($team = mysqli_fetch_assoc($result_team)) { ?>
                     <option value="<?php echo $team['id_team']; ?>">
-                        <?php echo $team['nama_team']; ?>
+                        <?php echo htmlspecialchars($team['nama_team']); ?>
                     </option>
                 <?php } ?>
 

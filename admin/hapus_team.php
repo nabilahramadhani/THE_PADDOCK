@@ -8,14 +8,22 @@ if (!isset($_SESSION['username'])) {
 
 include "../config/koneksi.php";
 
-$id = $_GET['id'];
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    header("Location: teams.php");
+    exit();
+}
 
-$query = "DELETE FROM teams WHERE id_team = '$id'";
+$id = (int) $_GET['id'];
 
-if (mysqli_query($conn, $query)) {
+$query = "DELETE FROM teams WHERE id_team = ?";
+$stmt = mysqli_prepare($conn, $query);
+
+mysqli_stmt_bind_param($stmt, "i", $id);
+
+if (mysqli_stmt_execute($stmt)) {
     header("Location: teams.php");
     exit();
 } else {
-    echo "Gagal Menghapus Data: " . mysqli_error($conn);
+    echo "Gagal menghapus data: " . mysqli_error($conn);
 }
 ?>

@@ -8,22 +8,23 @@ if (!isset($_SESSION['username'])) {
 
 include "../config/koneksi.php";
 
-$id = isset($_GET['id']) ? $_GET['id'] : '';
+$id = $_GET['id'] ?? '';
 
-if ($id == '') {
+if (!is_numeric($id) || $id <= 0) {
     echo "<script>alert('ID Team tidak ditemukan'); window.location='teams.php';</script>";
     exit();
 }
 
-$query = "SELECT * FROM teams WHERE id_team = '$id' LIMIT 1";
+$id = (int) $id;
 
-$result = mysqli_query($conn, $query);
+$query = "SELECT * FROM teams WHERE id_team = ? LIMIT 1";
+$stmt = mysqli_prepare($conn, $query);
 
-if (!$result) {
-    die("Query gagal: " . mysqli_error($conn));
-}
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
 
-// Cek apakah data ditemukan
+$result = mysqli_stmt_get_result($stmt);
+
 if (mysqli_num_rows($result) == 0) {
     echo "<script>alert('Data Team tidak ditemukan'); window.location='teams.php';</script>";
     exit();
@@ -31,28 +32,52 @@ if (mysqli_num_rows($result) == 0) {
 
 $data = mysqli_fetch_assoc($result);
 
+mysqli_stmt_close($stmt);
+
 // Proses update
 if (isset($_POST['update'])) {
 
-$nama_team = mysqli_real_escape_string($conn, $_POST['nama_team']);
-$negara = mysqli_real_escape_string($conn, $_POST['negara']);
-$team_principal = mysqli_real_escape_string($conn, $_POST['team_principal']);
-$deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
-$logo = mysqli_real_escape_string($conn, $_POST['logo']);
+    $nama_team = trim($_POST['nama_team'] ?? '');
+    $negara = trim($_POST['negara'] ?? '');
+    $team_principal = trim($_POST['team_principal'] ?? '');
+    $deskripsi = trim($_POST['deskripsi'] ?? '');
+    $logo = trim($_POST['logo'] ?? '');
 
-$query = "UPDATE teams SET
-        nama_team = '$nama_team',
-        negara = '$negara',
-        team_principal = '$team_principal',
-        deskripsi = '$deskripsi',
-        logo = '$logo'
-        WHERE id_team = '$id'";
+    if ($nama_team == '' || $negara == '' || $team_principal == '') {
 
-    if (mysqli_query($conn, $query)) {
-        header("Location: teams.php");
-        exit();
+        echo "<script>alert('Nama team, negara, dan team principal wajib diisi!');</script>";
+
     } else {
-        echo "Gagal Update Data: " . mysqli_error($conn);
+
+        $query = "UPDATE teams SET
+            nama_team = ?,
+            negara = ?,
+            team_principal = ?,
+            deskripsi = ?,
+            logo = ?
+            WHERE id_team = ?";
+
+        $stmt = mysqli_prepare($conn, $query);
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "sssssi",
+            $nama_team,
+            $negara,
+            $team_principal,
+            $deskripsi,
+            $logo,
+            $id
+        );
+
+        if (mysqli_stmt_execute($stmt)) {
+            header("Location: teams.php");
+            exit();
+        } else {
+            echo "Gagal Update Data: " . mysqli_error($conn);
+        }
+
+        mysqli_stmt_close($stmt);
     }
 }
 ?>
@@ -65,17 +90,8 @@ $query = "UPDATE teams SET
     <title>Edit Team - THE PADDOCK</title>
     <link rel="stylesheet" href="../assets/admin.css">
 </head>
+
 <body>
-
-    <h2>Edit Data Team F1</h2>
-
-    <div class="sidebar">
-    <!-- Menu navigasi -->
-    </div>
-
-    <div class="main-content">
-    <!-- Form edit team -->
-    </div>
 
     <div class="sidebar">
         <h2>THE PADDOCK</h2>
@@ -88,31 +104,40 @@ $query = "UPDATE teams SET
         </ul>
     </div>
 
-    <form method="POST">
+    <div class="main-content">
 
-        <label>Nama Team</label><br>
-        <input type="text" name="nama_team"
-        value="<?= $data['nama_team']; ?>" required><br><br>
+        <header>
+            <h1>Edit Data Team</h1>
+            <p>Edit data team Formula 1.</p>
+        </header>
 
-        <label>Negara</label><br>
-        <input type="text" name="negara"
-        value="<?= $data['negara']; ?>" required><br><br>
+        <form method="POST">
 
-        <label>Team Principal</label><br>
-        <input type="text" name="team_principal"
-        value="<?= $data['team_principal']; ?>"><br><br>
+            <label>Nama Team</label>
+            <input type="text" name="nama_team"
+            value="<?= htmlspecialchars($data['nama_team']); ?>" required>
 
-        <label>Deskripsi</label><br>
-        <textarea name="deskripsi"><?= $data['deskripsi']; ?></textarea><br><br>
+            <label>Negara</label>
+            <input type="text" name="negara"
+            value="<?= htmlspecialchars($data['negara']); ?>" required>
 
-        <label>Logo</label><br>
-        <input type="text" name="logo"
-        value="<?= $data['logo']; ?>"><br><br>
+            <label>Team Principal</label>
+            <input type="text" name="team_principal"
+            value="<?= htmlspecialchars($data['team_principal']); ?>" required>
 
-        <button type="submit" name="update">Simpan Perubahan</button>
-        <a href="teams.php">Kembali</a>
+            <label>Deskripsi</label>
+            <textarea name="deskripsi"><?= htmlspecialchars($data['deskripsi']); ?></textarea>
 
-    </form>
+            <label>Logo</label>
+            <input type="text" name="logo"
+            value="<?= htmlspecialchars($data['logo']); ?>">
+
+            <button type="submit" name="update">Simpan Perubahan</button>
+            <a href="teams.php">Kembali</a>
+
+        </form>
+
+    </div>
 
 </body>
 </html>
